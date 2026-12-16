@@ -1,0 +1,165 @@
+\clearpage
+\chapter{Metody rozpoznawania obiektów na obrazie}
+\label{chap:obraz}
+
+Rozdział przedstawia metody detekcji obiektów, zasady działania detektorów dwuetapowych i~jednoetapowych oraz trudności związane z~wykrywaniem osób na obrazach z~drona. Omówiono miary oceny wykryć na pojedynczych klatkach i~powiadomień generowanych podczas patrolu. Rozdział kończy uzasadnienie wyboru detektora YOLO11n do pracy na stacji roboczej operatora.
+
+\section{Metody detekcji obiektów}
+\label{sec:obraz-detekcja}
+
+Zadaniem detektora w~projektowanym systemie jest wskazanie osób widocznych w~kolejnych klatkach obrazu z~kamery drona. Każdą wykrytą osobę traktuje się jako potencjalnego intruza. Detekcja obiektów odpowiada na pytanie, jakie obiekty i~gdzie się znajdują się na obrazie. Jej dokładność obejmuje więc zarówno poprawność klasyfikacji, czyli przypisania obiektowi kategorii, jak i~dokładność lokalizacji, czyli wyznaczenia jego położenia na obrazie \cite{zou2023survey}. Detektor może wskazać w~jednej klatce wiele obiektów, także należących do tej samej klasy. Każde wykrycie opisuje ramka ograniczająca (ang. \textit{bounding box}), etykieta klasy oraz przypisana przez model ocena pewności (ang. \textit{confidence score}).
+
+Przykład wyniku detektora YOLO11n dla klatki nagrania z~patrolu przedstawiono na rys.~\ref{fig:detekcja-przyklad}. Prostokątna ramka wyznacza położenie wykrytej osoby w~kadrze, etykieta \texttt{person} oznacza jej klasę w~zbiorze COCO \cite{lin2014coco}, a~liczba obok etykiety jest oceną pewności z~przedziału od~0 do~1.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.85\textwidth]{files/detekcja_przyklad.png}
+  \caption{Przykład wykrycia osoby na obrazie z~drona przez detektor YOLO11n}
+  \label{fig:detekcja-przyklad}
+  \source{opracowanie własne.}
+\end{figure}
+
+Dla tego samego obiektu sieć może zaproponować kilka nakładających się ramek. Powielone ramki usuwa się metodą tłumienia niemaksymalnego (ang. \textit{non-maximum suppression}, NMS). W~jej zachłannym wariancie algorytm zachowuje wykrycie o~najwyższej ocenie pewności i~odrzuca wszystkie pozostałe ramki, których pokrycie z~wybraną ramką (mierzone wskaźnikiem IoU, opisanym w~podrozdziale~\ref{sec:obraz-miary}) przekracza ustalony próg~\cite{zou2023survey}. W~systemie przed NMS odrzuca się ponadto ramki o~ocenie pewności niższej od przyjętego progu. Obniżenie progu pewności może zwiększyć zarówno liczbę poprawnych wykryć, jak i~liczbę wykryć fałszywych. Próg ten jest parametrem konfiguracyjnym systemu.
+
+YOLO11n analizuje każdą klatkę niezależnie. Do wiązania wykryć tego samego obiektu w~kolejnych klatkach służą metody śledzenia, takie jak ByteTrack \cite{zhang2022bytetrack}. W~przyjętym scenariuszu badawczym w~kadrze pojawia się jeden uczestnik symulujący wtargnięcie. Do grupowania jego wykryć zastosowano więc regułę czasową. Po potwierdzeniu obecności osoby na podstawie kolejnych klatek system otwiera zdarzenie i~wysyła jedno powiadomienie. Dopóki przerwa między wykryciami nie przekracza przyjętej wartości, kolejne wykrycia przypisuje się do tego samego incydentu. Reguły potwierdzania i~zamykania incydentów opisano w~rozdziale~\ref{chap:projekt}.
+
+\section{Detektory dwuetapowe i~jednoetapowe}
+\label{sec:obraz-rodziny}
+
+Tradycyjne detektory obiektów opierały się na cechach obrazu projektowanych ręcznie, np. histogramach zorientowanych gradientów. W~2012 roku nastąpiło odrodzenie sieci neuronowych, które same uczą się cech obrazu. Od zaproponowania detektora R-CNN w~2014 roku rozwój detekcji wyznaczają detektory oparte na głębokich sieciach neuronowych. Dzieli się je na dwuetapowe i~jednoetapowe \cite{zou2023survey}.
+
+W~detektorach dwuetapowych pierwszy etap wskazuje obszary obrazu, w~których może znajdować się obiekt, a~drugi klasyfikuje każdy z~tych obszarów i~koryguje położenie ramki. Typowym przykładem jest Faster R-CNN, w~którym propozycje obszarów generuje sieć RPN (ang. \textit{Region Proposal Network}). Współdzieli ona mapy cech z~częścią sieci odpowiedzialną za klasyfikację propozycji \cite{ren2017faster}.
+
+Detektory jednoetapowe przewidują klasy i~ramki na podstawie cech obrazu w~jednym przebiegu sieci. W~pierwszej wersji YOLO (ang. \textit{You Only Look Once}) obraz dzielono na siatkę komórek. Dla każdej komórki sieć przewidywała ramki wraz z~ocenami pewności oraz prawdopodobieństwa klas. Autorzy porównali YOLO z~Faster R-CNN na zbiorze PASCAL VOC 2007 pod względem szybkości i~dokładności. Dokładność wyrażono miarą mAP (ang. \textit{mean Average Precision}), czyli zbiorczą oceną trafności wykryć w~skali 0--100, w~której wyższa wartość oznacza dokładniejszy detektor. Miarę tę opisano w~podrozdziale~\ref{sec:obraz-miary}. Pierwsza wersja YOLO przetwarzała 45~klatek na sekundę przy mAP równym 63,4, a~Faster R-CNN z~siecią VGG-16 przetwarzał 7~klatek na sekundę przy mAP równym 73,2 \cite{redmon2016yolo}. YOLO było więc ponad sześciokrotnie szybsze, ale mniej dokładne.
+
+Drugim przykładem detektora jednoetapowego jest SSD (ang. \textit{Single Shot MultiBox Detector}). Model wykorzystuje ustalony z~góry zestaw ramek domyślnych o~różnych rozmiarach i~proporcjach, rozmieszczonych regularnie na obrazie. Dla każdej ramki sieć ocenia, czy zawiera ona obiekt danej klasy, i~wyznacza korektę jej położenia oraz rozmiaru, tak aby ramka lepiej pasowała do obiektu. Przewidywania łączy się z~kilku map cech o~różnej rozdzielczości, co ułatwia wykrywanie zarówno małych, jak i~dużych obiektów \cite{liu2016ssd}.
+
+Do rodziny YOLO należy także model YOLO11, udostępniony przez firmę Ultralytics w~2024 roku \cite{ultralytics_yolo11}. Jego warianty detekcyjne, od najmniejszego YOLO11n do największego YOLO11x, różnią się liczbą parametrów i~kosztem obliczeniowym.
+
+\section{Detekcja osób na obrazach z~drona}
+\label{sec:obraz-dron}
+
+Podstawową trudnością przy analizie obrazu z~drona jest niewielki rozmiar obserwowanych obiektów. Wraz ze wzrostem odległości od kamery sylwetka człowieka zajmuje coraz mniejszą część kadru. Zjawisko to zilustrowano na rys.~\ref{fig:osoba-wysokosc}, gdzie przy tych samych ustawieniach kamery zestawiono dwie klatki tego samego nagrania zarejestrowane na wysokości około 10~m oraz 25~m względem punktu startu.
+
+
+Na liczbę pikseli opisujących sylwetkę wpływa także skalowanie obrazu przed detekcją. Przykładowo, jeśli osoba w~klatce źródłowej o~rozdzielczości $1280\times720$~px ma wysokość 20~px, to po proporcjonalnym zmniejszeniu szerokości klatki do 640~px jej sylwetka ma wysokość 10~px. Przy szerokościach 960 i~1280~px wysokość tej samej sylwetki wynosi odpowiednio 15 i~20~px. Z~tego względu w~ocenie skuteczności detekcji uwzględnia się zarówno skalę sylwetki w~nagraniu, jak i~rozmiar obrazu podawanego do modelu.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{files/osoba_10m.png}\\
+    a) wysokość lotu ok.~10~m
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{files/osoba_25m.png}\\
+    b) wysokość lotu ok.~25~m
+  \end{minipage}
+  \caption{Ta sama osoba na klatkach nagrania z~drona przy różnej wysokości lotu}
+  \label{fig:osoba-wysokosc}
+  \source{opracowanie własne.}
+\end{figure}
+
+Na wygląd sylwetki wpływa również kąt obserwacji. Przy ujęciu ukośnym mogą być widoczne tułów i~nogi uczestnika. W~ujęciu niemal pionowym w~dół dominują głowa i~barki, co zmienia kształt sylwetki w~porównaniu z~obrazem zarejestrowanym z~poziomu ziemi. Autorzy zbioru VisDrone wskazują mały rozmiar obiektów, zróżnicowanie punktów widzenia i~skali, przesłonięcia oraz rozmycie obrazu związane z~ruchem platformy \cite{zhu2022visdrone}. W~projektowanym systemie dodatkowym czynnikiem jest kompresja strumienia wideo, która może prowadzić do utraty drobnych szczegółów obrazu.
+
+Podczas próby wstępnej kamerę skierowano stromo w~dół. Uczestnik miał na sobie ciemną kurtkę z~kapturem oraz szare elementy ubioru. Przy rozmiarze wejścia 960~px detektor YOLO11n wykrył uczestnika na nagraniu wykonanym na wysokości lotu około 25~m względem punktu startu.
+
+W~systemie wykorzystano gotowe wagi detektora YOLO11n wytrenowanego na zbiorze COCO \cite{ultralytics_yolo11}. Przydatność tego modelu do wykrywania osób podczas patrolu jest przedmiotem badań własnych.
+
+\section{Miary oceny detektorów}
+\label{sec:obraz-miary}
+
+Ocena detektora polega na porównaniu jego wykryć z~ręcznie oznaczonymi ramkami referencyjnymi (ang. \textit{ground truth}). Stopień dopasowania ramki wykrytej $B_p$ do ramki referencyjnej $B_{gt}$ określa miara IoU (ang. \textit{Intersection over Union}), oparta na indeksie Jaccarda \cite{padilla2020survey}.
+\begin{equation}
+  J(B_p, B_{gt}) = \mathrm{IoU} = \frac{\mathrm{area}(B_p \cap B_{gt})}{\mathrm{area}(B_p \cup B_{gt})}.
+  \label{eq:iou}
+\end{equation}
+We wzorze~\eqref{eq:iou} licznik oznacza pole części wspólnej obu ramek, a~mianownik pole ich sumy. W~mianowniku obszar wspólny uwzględnia się tylko raz. Ilustruje to rys.~\ref{fig:iou}, na którym ramkę referencyjną oznaczono kolorem zielonym, a~ramkę wykrytą czerwonym. IoU przyjmuje wartości od~0 dla ramek rozłącznych do~1 dla ramek identycznych. Wykrycie uznaje się za poprawne, gdy IoU jest nie mniejsze od przyjętego progu. \cite{padilla2020survey}.
+
+\begin{figure}[H]
+  \centering
+    \includegraphics[width=0.6\textwidth]{files/iou.png}
+  \caption{Graficzna interpretacja miary IoU}
+  \label{fig:iou}
+  \source{\cite[rys.~2]{padilla2020survey}, \copyright~2020 IEEE.}
+\end{figure}
+
+Podczas oceny skuteczności wykrycia danej klasy porównuje się z~odpowiadającymi im ramkami referencyjnymi przy ustalonym progu IoU. Jedną ramkę referencyjną można powiązać z~co najwyżej jednym wykryciem, tym o~najwyższej ocenie pewności, takie dopasowanie traktuje się jako wynik prawdziwie dodatni (TP). Wykrycia bez dopasowania, w~tym dodatkowe ramki wskazujące już wykryty obiekt, stanowią wyniki fałszywie dodatnie (FP), natomiast pominięte ramki referencyjne odpowiadają wynikom fałszywie ujemnym (FN). Na tej podstawie wyznacza się precyzję $P$ (ang. \textit{precision}) i~czułość $R$ (ang. \textit{recall}) \cite{padilla2020survey}.
+\begin{equation}
+  P = \frac{TP}{TP + FP}; \qquad R = \frac{TP}{TP + FN}
+  \label{eq:pr}
+\end{equation}
+Precyzja określa, jaka część wykryć klasy \texttt{person} jest poprawna, a~czułość wskazuje, jaka część ręcznie oznaczonych wystąpień osób została wykryta. Obie wartości zależą od progu pewności. Jego obniżenie zwykle zwiększa czułość i~może obniżyć precyzję.
+
+Zmieniając próg pewności, uzyskuje się krzywą zależności precyzji od czułości. Średnia precyzja AP (ang. \textit{Average Precision}) podsumowuje przebieg tej krzywej dla danej klasy \cite{padilla2020survey}. Wartość mAP (ang. \textit{mean Average Precision}) jest średnią AP dla ocenianych klas. W~metodyce COCO główną miarę dla ramek uśrednia się także po dziesięciu progach IoU od 0,50 do 0,95 z~krokiem 0,05 \cite{coco_eval}. W~tabeli~\ref{tab:detektory} miarę tę oznaczono jako mAP\textsubscript{50--95}. Podane tam wyniki referencyjne obejmują wszystkie 80 klas zbioru walidacyjnego COCO val2017.
+
+Wydajność obliczeniową opisują czas analizy pojedynczej klatki w~milisekundach oraz liczba klatek przetwarzanych w~ciągu sekundy (ang. \textit{frames per second}, FPS). Wartości te zależą od rozmiaru wejścia, mocy jednostki obliczeniowej i~środowiska wykonawczego.
+
+Z~punktu widzenia operatora istotne jest, czy system generuje jedno powiadomienie dla każdego incydentu obecności osoby w~kadrze oraz ile fałszywych alarmów zgłasza podczas patrolu. W~pracy ocenia się więc poprawność wykryć na pojedynczych klatkach, wydajność aplikacji i~skuteczność powiadamiania na poziomie incydentów. Pytania badawcze i~odpowiadające im miary zestawiono w~tabeli~\ref{tab:miary}.
+
+\begin{table}[H]
+  \caption{Pytania badawcze i~odpowiadające im miary oceny}
+  \label{tab:miary}
+  \begin{center}
+    \small
+    \begin{tabular}{@{}p{0.39\linewidth}p{\dimexpr0.61\linewidth-2\tabcolsep\relax}@{}}
+      \hline
+      \textbf{Pytanie badawcze} & \textbf{Miara} \\
+      \hline
+      \raggedright Po jakim czasie operator widzi pierwszy alert? & \raggedright czas od rejestracji pierwszej klatki z~widoczną osobą do wyświetlenia pierwszego dopasowanego alertu [s] \tabularnewline \hline
+      \raggedright Czy detektor poprawnie wskazuje osoby na oznaczonych klatkach? & \raggedright precyzja i~czułość dla klasy osoby przy podanym progu pewności i~progu IoU dopasowania ramek \tabularnewline \hline
+      \raggedright Czy aplikacja nadąża z~analizą obrazu? & \raggedright czas analizy klatki [ms] i~liczba przetworzonych klatek na sekundę na maszynie roboczej operatora \tabularnewline \hline
+      \raggedright Czy system generuje jedno powiadomienie dla każdego incydentu? & \raggedright odsetek incydentów z~dokładnie jednym alertem, liczba pominiętych incydentów, liczba powtórnych powiadomień oraz liczba fałszywych alarmów podczas patrolu \tabularnewline
+      \hline
+    \end{tabular}
+  \end{center}
+  \source{opracowanie własne.}
+\end{table}
+
+Podstawą oceny powiadomień są \textit{incydenty referencyjne}, czyli ręcznie oznaczone w~nagraniu przedziały czasu, w~których osoba jest widoczna w~kadrze. Pełnią one w~ocenie alertów taką samą rolę jak ramki referencyjne w~ocenie pojedynczych wykryć. Każdy taki przedział zaczyna się w~pierwszej klatce z~widoczną osobą, a~kończy w~ostatniej klatce przed jej zniknięciem. Dwa okresy widoczności osoby łączy się w~jeden incydent referencyjny, jeżeli przerwa między nimi nie przekracza ustalonego progu $\tau_{\mathrm{ref}}$. Próg ten określa się dla oznaczeń ręcznych odrębnie od czasu zamykania incydentu przez aplikację.
+
+Wygenerowane przez system powiadomienia porównuje się z~listą tak oznaczonych incydentów referencyjnych, przypisując każdy alert do co najwyżej jednego z~nich:
+\begin{itemize}
+  \item \textbf{incydent pominięty} -- zdarzenie, dla którego system nie wygenerował żadnego alertu,
+  \item \textbf{powiadomienie powtórne} -- każdy kolejny alert dotyczący już zgłoszonego incydentu,
+  \item \textbf{fałszywy alarm} -- alert wygenerowany mimo braku osoby w~kadrze (bez odpowiadającego mu incydentu referencyjnego).
+\end{itemize}
+Główną miarą skuteczności jest odsetek incydentów, dla których system wysłał dokładnie jedno powiadomienie, obliczony względem wszystkich oznaczonych incydentów referencyjnych.
+
+Ocena powiadomień obejmuje cały patrol, ponieważ wymaga jedynie oznaczenia w~nagraniu momentów pojawienia się i~zniknięcia osoby. Miary klatkowe wyznacza się natomiast na wybranej próbce klatek ze względu na konieczność ręcznego zaznaczenia ramki ograniczającej na każdej z~nich.
+
+
+\section{Wybór detektora do systemu}
+\label{sec:obraz-wybor}
+
+W~projektowanym systemie obraz z~kamery drona analizuje stacja robocza operatora. Przy wyborze detektora uwzględniono możliwość wykrywania niewielkich sylwetek i~koszt przetwarzania kolejnych klatek strumienia. Tabela~\ref{tab:detektory} zestawia dane referencyjne pięciu wariantów detekcyjnych rodziny YOLO11. Wszystkie oceniono przy tym samym nominalnym rozmiarze wejścia 640~px. Wartości mAP wyznaczono na zbiorze walidacyjnym COCO, a~czasy przetwarzania pochodzą z~testów Ultralytics \cite{ultralytics_yolo11}.
+
+\begin{table}[H]
+  \caption{Warianty detekcyjne YOLO11 przy rozmiarze wejścia 640~px}
+  \label{tab:detektory}
+  \begin{center}
+    \small
+    \begin{tabular}{@{}lcccc@{}}
+      \hline
+      & \textbf{mAP\textsubscript{50--95}} & \multicolumn{2}{c}{\textbf{Czas analizy klatki [ms]}} & \textbf{Liczba parametrów} \\
+      \cline{3-4}
+      \textbf{Model} & (0--100) & CPU, ONNX & GPU T4, TensorRT 10 & [mln] \\
+      \hline
+      YOLO11n & 39,5 & \phantom{0}56,1 & \phantom{0}1,5 & \phantom{0}2,6 \\
+      YOLO11s & 47,0 & \phantom{0}90,0 & \phantom{0}2,5 & \phantom{0}9,4 \\
+      YOLO11m & 51,5 & 183,2 & \phantom{0}4,7 & 20,1 \\
+      YOLO11l & 53,4 & 238,6 & \phantom{0}6,2 & 25,3 \\
+      YOLO11x & 54,7 & 462,8 & 11,3 & 56,9 \\
+      \hline
+    \end{tabular}
+  \end{center}
+  \source{opracowanie własne na podstawie \cite{ultralytics_yolo11}.}
+\end{table}
+
+Spośród zestawionych wariantów YOLO11n ma najmniej parametrów i~osiągnął najkrótszy czas przetwarzania klatki w~obu środowiskach referencyjnych. Liczba parametrów oznacza liczbę wag sieci wyznaczanych podczas uczenia i~określa rozmiar modelu. Większe warianty uzyskały wyższe wartości mAP. Przykładowo, różnica między YOLO11m a~YOLO11n wyniosła 12~punktów w~skali 0--100, a~na GPU T4 przetworzenie klatki zajmowało odpowiednio 4,7 i~1,5~ms. 
+
+Do implementacji i~badań własnych wybrano YOLO11n ze względu na niewielki koszt obliczeniowy oraz wyniki próby wstępnej. Na procesorze graficznym stacji roboczej operatora odnotowano czas rzędu kilku milisekund na klatkę, a~na nagraniu opisanym w~podrozdziale~\ref{sec:obraz-dron} detektor wskazał uczestnika próby. Przedmiotem badań w~rozdziale~\ref{chap:badania} jest skuteczność tego wariantu na nagraniach z~patrolu, wydajność aplikacji na laptopie oraz poprawność powiadomień.
+
+Potencjalnym kierunkiem rozwoju tej koncepcji jest wykorzystanie przetwarzania brzegowego (ang. \textit{edge computing}), w~którym obraz byłby analizowany przez urządzenie położone bliżej kamery, np. smartfon połączony z~aparaturą sterującą albo komputer pokładowy drona innej klasy.
+

@@ -1,0 +1,76 @@
+\clearpage
+\chapter{Bezzałogowe statki powietrzne w~zadaniach patrolowych}
+\label{chap:bsp}
+
+\section{Wymagania wobec platformy patrolowej}
+\label{sec:bsp-wymagania}
+
+Scenariusz patrolu zakłada lot po okręgu wokół obserwowanego obszaru, z~kamerą stale skierowaną na jego środek, oraz przekazywanie obrazu na żywo do laptopa operatora, na którym działa aplikacja monitoringu. Z~tego scenariusza wynikają następujące wymagania wobec platformy:
+\begin{itemize}
+	\item możliwość powtarzalnego lotu po zadanej trasie (orbita wokół punktu zainteresowania lub trasa złożona z~punktów) z~kamerą skierowaną na ten punkt,
+	\item obsługa przez zewnętrzną aplikację, która prowadzi misję i~udostępnia obraz z~kamery protokołem RTMP na wskazany serwer w~sieci lokalnej,
+	\item masa startowa poniżej 250~g, która pozwala wykonywać loty w~podkategorii A1 przy najmniejszych wymaganiach formalnych,
+	\item czas lotu wystarczający na kilka okrążeń obserwowanego obszaru,
+	\item niski koszt i~dostępność sprzętu dla autora.
+\end{itemize}
+
+Do kategorii otwartej należą m.in. loty dronami o~masie startowej poniżej 25~kg, wykonywane w~zasięgu widoczności wzrokowej pilota (VLOS), na wysokości do 120~m nad powierzchnią ziemi i~bez przelotów nad zgromadzeniami osób. Kategorię tę dzieli się na podkategorie A1, A2 i~A3, które różnią się ograniczeniami operacyjnymi oraz wymaganiami wobec pilota i~drona \cite{ue2019_947}. Drony klasy C0, czyli o~maksymalnej masie startowej poniżej 250~g, maksymalnej prędkości poziomej do 19~m/s i~wysokości lotu ograniczonej do 120~m nad punktem startu \cite{ue2019_945}, mogą być używane w~podkategorii A1. Operator ma jednak obowiązek rejestracji, ponieważ drony wyposażone w~kamerę są zdolne do rejestrowania danych osobowych \cite{ue2019_947}. W~Polsce rejestracji dokonuje się w~Krajowym Systemie Informacji Dronowej \cite{ksid}.
+
+Z punktu widzenia pracy najważniejszy jest obowiązek utrzymywania drona przez cały lot w~zasięgu wzroku pilota, który na bieżąco obserwuje przestrzeń powietrzną i~przerywa lot w~razie zagrożenia. Pilot musi zachowywać zdolność do kontrolowania drona, dlatego w~kategorii otwartej nie jest dopuszczalny lot autonomiczny, czyli taki, w~której pilot nie ma możliwości ingerencji w~lot \cite{ue2019_947}. Misja patrolu jest uruchamiana i~nadzorowana przez pilota (rozdział~\ref{chap:trasa}), a~ewentualny harmonogram patroli może mieć jedynie charakter planu dla pilota, a~nie automatycznego startu misji.
+%TODO: pytanie czy wspominać o harmonogramie już na tym etapie czy dopiero przy systemie?
+%TODO: Czy opisywać system O2,O4 DJI?
+
+\section{Przegląd dostępnych dronów}
+\label{sec:bsp-przeglad}
+
+Wymaganie masy poniżej 250~g zawęża wybór do dronów klasy mini. Porównano trzy modele z~tego segmentu: DJI Mini 3, DJI Mini 4 Pro i~Autel EVO Nano+. Wszystkie należą do klasy C0 oraz posiadają kamerę 4K na trójosiowym gimbalu. Zestawienie ich parametrów przedstawia tabela~\ref{tab:drony}. Podano w~niej maksymalny zasięg transmisji deklarowany przez producentów dla krajów Unii Europejskiej, w~warunkach bez przeszkód terenowych i~zakłóceń radiowych.
+
+DJI Mini 3 ma masę startową 248~g, matrycę 1/1,3'' oraz łącze wideo DJI O2 z~podglądem 720p przy 30 kl./s i~zasięgiem do 6~km. Producent podaje czas lotu do 38~min. W ofercie dostępny jest również akumulator o~zwiększonej pojemności, który wydłuża czas lotu do 51~min, ale podnosi masę do około 290~g, co wyklucza klasę C0 \cite{dji_mini3_specs}. Model DJI Mini~3 jest obsługiwany przez DJI Mobile SDK v5 dla systemu Android~\cite{dji_msdk_v5}. W~badanej konfiguracji misję prowadzi aplikacja Litchi Pilot, która na bieżąco przekazuje polecenia sterujące przez aparaturę RC-N1. Ze względu na brak możliwości instalacji zewnętrznego oprogramowania w~aparaturze DJI RC z~wbudowanym ekranem, współpraca z~Litchi Pilot wymaga użycia kontrolera RC-N1 z telefonem \cite{litchi_pilot_forum}.
+
+DJI Mini 4 Pro ma podobną kamerę (matryca 1/1,3''), ale nowsze łącze DJI O4 z~podglądem do 1080p przy 60~kl./s i~zasięgiem do 10~km (w~UE). Producent podaje minimalne opóźnienie transmisji między dronem a~aparaturą na poziomie około 120~ms \cite{dji_mini4pro_specs}, czas lotu ze standardowym akumulatorem do 34~min oraz natywną obsługę misji po punktach trasy w~oficjalnej aplikacji DJI Fly, dzięki czemu nie wymaga korzystania z~zewnętrznych narzędzi opartych na DJI Mobile SDK v5. Ma najlepsze łącze  spośród porównywanych dronów, ale nie spełnia kryterium niskiego kosztu.
+
+Autel EVO Nano+ ma masę 249~g, matrycę 1/1,28'' oraz łącze Autel SkyLink z~podglądem 2,7K przy 30 kl./s do 1~km i~zasięgiem do 5~km. Producent podaje czas lotu do 28~min \cite{autel_nano_specs}. Aplikacja Litchi Pilot obsługuje tylko wybrane drony DJI, więc EVO Nano+ z~nią nie współpracuje \cite{litchi_pilot_forum}. W~sprawdzonych wykazach zgodności Autel Mobile SDK w~wersjach V1, V2.0 i~V2.5 nie wymieniono modelu EVO Nano+, a~specyfikacja producenta nie wymienia lotu po punktach trasy ani przesyłania obrazu na własny serwer RTMP. Model ten nie spełnia zatem wymagań dotyczących zewnętrznej aplikacji prowadzącej misję.\cite{autel_msdk}
+
+\begin{table}[H]
+	\caption{Porównanie rozważanych dronów}
+	\label{tab:drony}
+	\begin{center}
+		\small
+		\begin{tabular}{>{\raggedright\arraybackslash}p{40mm}>{\raggedright\arraybackslash}p{32mm}>{\raggedright\arraybackslash}p{32mm}>{\raggedright\arraybackslash}p{32mm}}
+			\hline
+			\textbf{Kryterium} & \textbf{DJI Mini 3} & \textbf{DJI Mini 4 Pro} & \textbf{Autel EVO Nano+} \\
+			\hline
+			Masa startowa [g]               & 248 & poniżej 249 & 249 \\
+            Klasa drona                      & C0 & C0 & C0 \\
+			Kamera (matryca, wideo)         & 1/1,3'', 4K 30 kl./s & 1/1,3'', 4K 60 kl./s & 1/1,28'', 4K 30 kl./s \\
+			Łącze wideo           & O2, 720p 30 kl./s & O4, 1080p 60 kl./s & SkyLink, 2,7K 30 kl./s (do 1~km) \\
+			Maksymalny zasięg łącza w~UE [km] & 6 & 10 & 5 \\
+			Czas lotu [min]                 & 38 & 34 & 28 \\
+			Mobile SDK producenta & DJI Mobile SDK v5 & DJI Mobile SDK v5 & brak \\
+			Obsługa w~Litchi Pilot          & tak & tak & nie \\
+            Natywny lot po waypointach          & nie & tak & brak w~specyfikacji \\
+			Streaming RTMP z~aplikacji      & tak & tak & brak danych \\
+			Orientacyjna cena zestawu [zł] & ok. 1500 & ok. 3400 & ok. 1400 \\
+			\hline
+		\end{tabular}
+	\end{center}
+	\source{opracowanie własne na podstawie \cite{dji_mini3_specs,dji_mini4pro_specs,autel_nano_specs,dji_msdk_v5,litchi_pilot_forum,ceny_okazje} oraz testy własne.}
+\end{table}
+
+\section{Wybór platformy i~konfiguracja zestawu}
+\label{sec:bsp-wybor}
+
+Spośród porównywanych platform wszystkie wymagania z~podrozdziału~\ref{sec:bsp-wymagania} spełnia wyłącznie DJI Mini 3. Model DJI Mini 4 Pro oferuje lepsze łącze wideo i~natywną obsługę misji waypointowych, kosztuje jednak ponad dwa razy więcej niż Mini 3 (tabela~\ref{tab:drony}), przez co nie spełnia wymagania niskiego kosztu. Z~kolei dla Autel EVO Nano+ producent nie podaje lotu po punktach trasy, a~model nie jest obsługiwany przez Litchi Pilot, co wyklucza automatyzację misji. Dodatkowymi argumentami za wyborem DJI Mini 3 są najdłuższy czas lotu oraz dostępność zestawu z~aparaturą RC-N1.
+
+
+Zestaw składa się z~drona DJI Mini 3, kontrolera RC-N1 oraz telefonu z~systemem Android, na którym działa aplikacja Litchi Pilot. Taka konfiguracja wynika z~dwóch ograniczeń: aplikacja opiera się na DJI Mobile SDK v5 (niedostępnym dla systemu iOS), a~aparatura DJI RC z~wbudowanym ekranem nie pozwala instalować oprogramowania zewnętrznego \cite{dji_msdk_v5, litchi_pilot_forum}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\textwidth]{files/zestaw_mini3.png}
+	\caption{Dron DJI Mini 3 z~aparaturą RC-N1 i~telefonem}
+	\label{fig:zestaw}
+	\source{opracowanie własne.}
+\end{figure}
+
+Wybrany zestaw wprowadza dwa ograniczenia istotne dla działania systemu. Po pierwsze, port USB telefonu jest zajęty przez połączenie z~aparaturą RC-N1, dlatego obraz z~kamery trafia do laptopa operatora wyłącznie bezprzewodowo, przez sieć Wi-Fi. Po drugie, Mini 3 nie obsługuje natywnych misji po punktach trasy \cite{dji_msdk_mini3_wp}, dlatego Litchi Pilot prowadzi lot w~trybie wirtualnych drążków \cite{litchi_pilot_forum}. Telefon wysyła do drona polecenia ruchu na bieżąco przez aparaturę, więc przebieg trasy zależy od ciągłości łączności telefon--aparatura--dron. Po utracie sygnału z~aparatury dron przestaje otrzymywać polecenia i~misja nie może być kontynuowana. Sposób planowania i~wykonywania misji, w~tym działanie trybu wirtualnych drążków, opisano w~rozdziale~\ref{chap:trasa}.

@@ -1,0 +1,99 @@
+\clearpage
+\chapter{Rozwiązania do zarządzania trasą i~misją}
+\label{chap:trasa}
+
+Rozdział przedstawia rozwiązania, które pozwalają zaplanować trasę patrolu i~wykonać ją dronem DJI Mini 3 z~aparaturą RC-N1. Rozważono trzy grupy rozwiązań: natywną aplikację producenta, zewnętrzną aplikację Litchi Pilot oraz własną aplikację opartą na zestawie programistycznym DJI Mobile SDK. Rozdział kończy porównanie wariantów i~uzasadnienie wyboru.
+
+\section{Wymagania wobec planowania i~wykonania misji}
+\label{sec:trasa-wymagania}
+
+Scenariusz patrolu zakłada lot po okręgu wokół obserwowanego obszaru, z~kamerą stale
+skierowaną na jego środek. Okrąg określają współrzędne środka, promień i~wysokość lotu,
+a~w~przypadku trasy złożonej z~punktów również ich liczba. Badania wymagają wielokrotnego
+powtarzania tej samej trasy, dlatego trasy muszą być zapisywane i~dostępne na liście,
+z~której pilot wybiera misję przed startem. Misję uruchamia pilot, który przez cały lot
+utrzymuje kontakt wzrokowy z~dronem i~może w~każdej chwili przejąć sterowanie
+\cite{ue2019_947}. Niezależnie od sposobu prowadzenia lotu obraz z~kamery musi docierać na
+żywo do stacji roboczej operatora z uruchomioną aplikacją monitoringu
+(rozdział~\ref{chap:projekt}).
+
+\section{Natywna aplikacja producenta}
+\label{sec:trasa-natywna}
+
+Producent udostępnia dla drona DJI Mini 3 aplikację DJI Fly, która obsługuje sterowanie, podgląd obrazu i~konfigurację drona \cite{dji_mini3_um}. Aplikacja DJI Fly nie oferuje dla modelu Mini 3 planowania autonomicznych misji, udostępnia jednak zestaw zautomatyzowanych trybów filmowych QuickShots (Dronie, Rocket, Circle, Helix, Boomerang), wśród których znajduje się lot po okręgu (\textit{Circle}). W~trybie Circle dron krąży wokół obiektu, który pilot wskazuje w~widoku kamery. Instrukcja zaleca korzystanie z~QuickShots wyłącznie wtedy, gdy obiekt pozostaje widoczny, znajduje się nie dalej niż 50~m od drona i~nie porusza się szybko. Po zakończeniu ujęcia dron wraca do pozycji początkowej \cite{dji_mini3_um}.
+
+Tryb Circle służy zatem do wykonania pojedynczego ujęcia filmowego wokół wybranego obiektu, a~nie do patrolu obszaru. Środek okręgu wynika z~obiektu wskazanego w~kadrze, a~nie ze współrzędnych geograficznych, więc w~pustym obszarze, w~którym nie ma jeszcze intruza, brakuje punktu odniesienia. Dla modelu Mini 3 aplikacja DJI Fly nie oferuje również lotu po punktach trasy ani możliwości wcześniejszego zaplanowania i~zapisania kilku gotowych tras na liście, z~której pilot mógłby je wielokrotnie uruchamiać \cite{dji_mini3_um}. Aplikacja umożliwia natomiast transmisję obrazu na żywo do wybranej platformy streamingowej, przy czym funkcji tej nie obsługuje aparatura DJI RC z~ekranem \cite{dji_mini3_um}. Natywna aplikacja spełnia więc wymaganie przesyłania obrazu, lecz nie pozwala przygotować bazy powtarzalnych tras patrolu. Z~tego powodu autor poszukiwał oprogramowania zewnętrznego, które obsługuje posiadany zestaw.
+
+Tryb Circle w~aplikacji DJI Fly przedstawiono na rys.~\ref{fig:djifly-circle}.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{files/djifly_circle.png}
+	\caption{Tryb QuickShot Circle w~aplikacji DJI Fly}
+	\label{fig:djifly-circle}
+	\source{opracowanie własne (zrzut ekranu aplikacji DJI Fly).}
+\end{figure}
+
+\section{Zewnętrzna aplikacja Litchi Pilot}
+\label{sec:trasa-litchi}
+
+Litchi jest oprogramowaniem zewnętrznym (niezależnym od producenta), służącym do planowania i~wykonywania misji, jego wybór poprzedzono weryfikacją zgodności z~modelem DJI Mini 3 oraz aparaturą RC-N1. Rozwiązanie składa się z~serwisu WWW Litchi Hub do projektowania tras oraz aplikacji mobilnej Litchi Pilot, która je realizuje. Litchi Hub umożliwia tworzenie misji złożonych z~punktów (waypointów), a~także tras po orbicie i~spirali, porządkując zapisane projekty w~folderach \cite{litchi_hub}. Kierunek kamery w~trakcie lotu wyznacza punkt zainteresowania (ang. \textit{point of interest}, POI), który w~scenariuszu patrolu odpowiada środkowi obserwowanego obszaru \cite{litchi_hub}. Synchronizowana lista zapisanych misji pozwala wielokrotnie powtarzać tę samą trasę w~kolejnych próbach.
+
+Ze względu na ograniczenia sprzętowe i~programowe opisane w~podrozdziale~\ref{sec:bsp-wybor} (wymagany system Android oraz brak natywnej obsługi misji waypointowych w~firmware modelu Mini 3 \cite{dji_msdk_mini3_wp}), aplikacja Litchi Pilot realizuje lot w~trybie wirtualnych drążków (ang. \textit{Virtual Stick}). Oznacza to, że aplikacja na telefonie na bieżąco wysyła do drona polecenia ruchu \cite{litchi_pilot_forum}. Przebieg misji zależy w~tym trybie od ciągłości łącza między telefonem, aparaturą i~dronem, przy czym pilot może w~każdej chwili przerwać lot automatyczny i~przejąć sterowanie fizycznymi drążkami kontrolera.
+
+\begin{figure}[htb]
+	\centering
+	\includegraphics[width=0.9\textwidth]{files/litchi_misja.png}
+	\caption{Misja z~punktami trasy zaplanowana w~Litchi dla obszaru testowego}
+	\label{fig:litchi-misja}
+	\source{opracowanie własne (zrzut ekranu aplikacji Litchi Hub).}
+\end{figure}
+
+Litchi Pilot umożliwia także transmisję obrazu z~kamery za pomocą protokołu RTMP \cite{rtmp_spec} na dowolny serwer wskazany adresem URL. Przeprowadzone testy potwierdziły, że strumień dociera do serwera MediaMTX \cite{mediamtx} w~obrębie lokalnej sieci bezprzewodowej łączącej telefon ze stacją roboczą, bez potrzeby zewnętrznego dostępu do Internetu. Na tej funkcjonalności opiera się tor wideo opisany w~podrozdziale~\ref{sec:projekt-wdrozenie}.
+
+Możliwym rozszerzeniem tego wariantu jest własny program, który na podstawie współrzędnych środka, promienia, wysokości i~liczby punktów wyznacza punkty okręgu i~eksportuje je do jednego z~formatów obsługiwanych przez Litchi Hub, takich jak CSV (lista punktów trasy), KML, KMZ czy GeoJSON \cite{litchi_hub}. Rozwiązanie takie nie zmienia sposobu wykonywania misji, a~jedynie automatyzuje etap jej planowania. 
+
+\section{Własna aplikacja oparta na DJI Mobile SDK}
+\label{sec:trasa-msdk}
+
+Trzecim wariantem jest własna aplikacja mobilna zbudowana na bazie pakietu DJI Mobile SDK v5, który obsługuje drona DJI Mini 3 z~aparaturą RC-N1 w~systemie Android \cite{dji_msdk_v5}. Takie rozwiązanie zapewnia pełną kontrolę nad lotem oraz umożliwia ścisłą integrację sterowania z~własną logiką transmisji lub analizy obrazu. Ponieważ firmware modelu Mini 3 nie obsługuje natywnych misji waypointowych \cite{dji_msdk_mini3_wp}, aplikacja musiałaby samodzielnie wyznaczać kolejne położenia na okręgu, sterować dronem w~trybie wirtualnych drążków, utrzymywać skierowanie kamery na środek obszaru oraz obsługiwać sytuacje awaryjne, takie jak utrata łącza czy niski poziom naładowania akumulatora. Wymagałoby to również implementacji modułu planowania i~przechowywania tras oraz przesyłania obrazu do stacji roboczej.
+
+Taki zestaw funkcjonalności w~dużej mierze powiela możliwości gotowego oprogramowania Litchi, a~ewentualne błędy w~kodzie sterującym lotem bezpośrednio wpływają na bezpieczeństwo prób terenowych. Główny wkład własny niniejszej pracy dotyczy wykrywania osób oraz obsługi incydentów, dlatego budowę własnej aplikacji sterującej lotem pozostawiono poza zakresem projektu.
+
+
+\section{Porównanie i~wybór rozwiązania}
+\label{sec:trasa-wybor}
+
+Porównanie wariantów względem wymagań z~podrozdziału~\ref{sec:trasa-wymagania}
+przedstawia tabela~\ref{tab:trasa-warianty}.
+
+\begin{table}[H]
+  \caption{Porównanie wariantów zarządzania trasą}
+  \label{tab:trasa-warianty}
+  \begin{center}
+    \small
+    \begin{tabular}{p{36mm}p{32mm}p{32mm}p{32mm}}
+      \hline
+      \textbf{Kryterium} & \textbf{DJI Fly} & \textbf{Litchi Hub + Pilot} & \textbf{Aplikacja na MSDK v5} \\
+      \hline
+      Lot po okręgu                    & wokół obiektu w~kadrze (Circle) & orbita lub punkty z~POI & do implementacji \\
+      Trasa ze współrzędnych           & nie & tak & do implementacji \\
+      Lista zapisanych tras            & nie & tak & do implementacji \\
+      Obraz na żywo do stacji roboczej & platforma streamingowa & RTMP na wskazany serwer & do implementacji \\
+      Nakład pracy autora              & mały & średni & duży \\
+      \hline
+    \end{tabular}
+  \end{center}
+  \source{opracowanie własne na podstawie \cite{dji_mini3_um,litchi_hub,litchi_pilot_forum,dji_msdk_v5}.}
+\end{table}
+
+Natywna aplikacja DJI Fly nie spełnia wymagań dotyczących planowania trasy, a~budowa własnej aplikacji wymaga nakładu pracy nieproporcjonalnego do założeń projektu. Do realizacji patrolu wybrano więc zewnętrzne oprogramowanie Litchi, które pozwala zaplanować lot po okręgu z~kamerą skierowaną na środek obszaru, przechowuje listę tras i~przesyła obraz do serwera na stacji roboczej. Sposób integracji wybranych narzędzi z~pozostałymi komponentami systemu przedstawiono w~kolejnym rozdziale.
+
+Kompletny zestaw obejmujący BSP, aparaturę RC-N1, telefon z~aplikacją Litchi Pilot oraz laptop operatora przedstawiono na rys.~\ref{fig:zestaw-kompletny}.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{files/zestaw_kompletny.jpg}
+	\caption{Zestaw do monitoringu obejmujący BSP, aparaturę RC-N1, telefon z~aplikacją Litchi Pilot i~laptop operatora}
+	\label{fig:zestaw-kompletny}
+	\source{opracowanie własne.}
+\end{figure}
+

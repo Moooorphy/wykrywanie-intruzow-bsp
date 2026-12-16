@@ -1,0 +1,107 @@
+%Wydział Cybernetyki WAT
+%tel: +48 261 839 596
+%email: lukasz.dziel@wat.edu.pl, michal.misztal@wat.edu.pl
+%wersja: luty 2026
+%testowano w środowisku: basic-miktex-25.12-x64.exe + TeXstudio 4.7.3
+
+\input{./defs/WAT-WCY-1.0.tex}
+\usepackage{array}
+\raggedbottom
+\titleformat{\chapter}[hang]
+{\normalfont\fontsize{14}{14}\bfseries}
+{\ifrozdzialnumerowany\chaptername\enspace\thechapter.\enspace\fi}
+{0pt}
+{#1\global\rozdzialnumerowanyfalse}
+\newif\ifrozdzialnumerowany
+\NewCommandCopy{\chapterWAT}{\chapter}
+\RenewDocumentCommand{\chapter}{s}{\IfBooleanTF{#1}{\rozdzialnumerowanyfalse\chapterWAT*}{\rozdzialnumerowanytrue\chapterWAT}}
+\newcommand{\kierunek}{INFORMATYKA}
+\newcommand{\specjalnosc}{ANALIZA DANYCH}
+\newcommand{\stopien}{MAGISTERSKA}
+\newcommand{\temat}{System rozpoznawania intruzów z~wykorzystaniem dronów}
+\newcommand{\data}{Warszawa 2027}
+\newcommand{\autor}{inż. Jakub Przychodzki}
+\newcommand{\promotor}{dr Adrian Woźniak}
+
+\begin{document}
+	
+	\inserttitlepage
+	
+	\input{rozdzialy/00_wstep}
+	\input{rozdzialy/01_platformy_bsp}
+	\input{rozdzialy/02_rozpoznawanie_obrazu}
+	\input{rozdzialy/03_zarzadzanie_trasa}
+	%\input{rozdzialy/04_projekt_systemu}
+	%\input{rozdzialy/05_implementacja}
+	%\input{rozdzialy/06_badania}
+	%\input{rozdzialy/07_podsumowanie}
+	
+\clearpage \begin{thebibliography}{99}
+	\addcontentsline{toc}{chapter}{\refname}
+	% Dane bibliograficzne do sprawdzenia przed oddaniem (strony, tomy). Każdą pozycję należy zacytować w tekście.
+	%ROZDZIAŁ 1
+	\bibitem{ue2019_945}Rozporządzenie delegowane Komisji (UE) 2019/945 z dnia 12 marca 2019 r. w sprawie systemów bezzałogowych statków powietrznych oraz operatorów systemów bezzałogowych statków powietrznych z państw trzecich. Dz.U. UE L 152 z 11.06.2019.
+	\bibitem{ue2019_947}Rozporządzenie wykonawcze Komisji (UE) 2019/947 z dnia 24 maja 2019 r. w sprawie przepisów i procedur dotyczących eksploatacji bezzałogowych statków powietrznych. Dz.U. UE L 152 z 11.06.2019.
+    \bibitem{ksid}Krajowy System Informacji Dronowej (PAŻP, ULC): https://drony.gov.pl [dostęp: 11.12.2026].
+	\bibitem{dji_mini3_specs}DJI: Support for DJI Mini 3 -- Technical Specifications: https://www.dji.com/support/product/mini-3 [dostęp: 08.12.2026].
+	\bibitem{dji_msdk_v5}DJI Developer: DJI Mobile SDK V5 -- Overview and Supported Products: https://developer.dji.com/mobile-sdk [dostęp: 08.12.2026].
+	\bibitem{litchi_pilot_forum}VC Technology Ltd. (Litchi): [OPEN BETA] Litchi Pilot -- Beta Feedback: https://forum.flylitchi.com/t/open-beta-litchi-pilot/10621 [dostęp: 08.12.2026].
+	\bibitem{dji_mini4pro_specs}DJI: Support for DJI Mini 4 Pro -- Technical Specifications: https://www.dji.com/support/product/mini-4-pro [dostęp: 08.12.2026].
+	\bibitem{autel_nano_specs}Autel Robotics: EVO Nano Series -- Product Details and Specifications: https://www.autelrobotics.com/productdetail/evo-nano-series-drones/ [dostęp: 08.12.2026].
+	\bibitem{ceny_okazje}Okazje.info.pl: historia cen DJI Mini 3 (RC-N1), DJI Mini 4 Pro (RC-N2) i~Autel EVO Nano+ Standard [porównywarka cen, nieoficjalne]: https://www.okazje.info.pl/szukaj/dji-mini-3-rc-n1-dron/ceny.html, https://www.okazje.info.pl/szukaj/dji-mini-4-pro-rc-n2-dron/ceny.html, https://www.okazje.info.pl/szukaj/autel-evo-nano-standard-dron-szary/ceny.html [dostęp: 08.12.2026].
+
+	%ROZDZIAŁ 2
+	\bibitem{zou2023survey}Zou Z., Chen K., Shi Z., Guo Y., Ye J.: Object Detection in 20 Years: A Survey. Proceedings of the IEEE, 111 (3), 257-276, 2023.
+	\bibitem{lin2014coco}Lin T.-Y., Maire M., Belongie S., Hays J., Perona P., Ramanan D., Dollár P., Zitnick C.L.: Microsoft COCO: Common Objects in Context. Computer Vision -- ECCV 2014, Lecture Notes in Computer Science, 8693, Springer, 2014, 740-755.
+	\bibitem{zhang2022bytetrack}Zhang Y., Sun P., Jiang Y., Yu D., Weng F., Yuan Z., Luo P., Liu W., Wang X.: ByteTrack: Multi-Object Tracking by Associating Every Detection Box. Computer Vision -- ECCV 2022, Lecture Notes in Computer Science, 13682, Springer, 2022, 1-21.
+	\bibitem{ren2017faster}Ren S., He K., Girshick R., Sun J.: Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks. IEEE Transactions on Pattern Analysis and Machine Intelligence, 39 (6), 1137-1149, 2017.
+	\bibitem{redmon2016yolo}Redmon J., Divvala S., Girshick R., Farhadi A.: You Only Look Once: Unified, Real-Time Object Detection. Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), Las Vegas, 2016, 779-788.
+	\bibitem{liu2016ssd}Liu W., Anguelov D., Erhan D., Szegedy C., Reed S., Fu C.-Y., Berg A.C.: SSD: Single Shot MultiBox Detector. Computer Vision -- ECCV 2016, Lecture Notes in Computer Science, 9905, Springer, 2016, 21-37.
+    \bibitem{ultralytics_yolo11}Jocher G., Qiu J.: Ultralytics YOLO11 -- dokumentacja modelu: https://docs.ultralytics.com/models/yolo11/ [dostęp: 14.12.2026].
+	\bibitem{zhu2022visdrone}Zhu P., Wen L., Du D., Bian X., Fan H., Hu Q., Ling H.: Detection and Tracking Meet Drones Challenge. IEEE Transactions on Pattern Analysis and Machine Intelligence, 44 (11), 7380-7399, 2022.
+	\bibitem{padilla2020survey}Padilla R., Netto S.L., da Silva E.A.B.: A Survey on Performance Metrics for Object-Detection Algorithms. 2020 International Conference on Systems, Signals and Image Processing (IWSSIP), 2020, 237-242.
+	\bibitem{coco_eval}COCO -- Common Objects in Context: Detection Evaluation: https://cocodataset.org/dataset/detection-eval.htm [dostęp: 11.12.2026].
+
+	%ROZDZIAŁ 3 
+	\bibitem{dji_mini3_um}DJI: DJI Mini 3 -- instrukcja obsługi, wersja 1.2, 2025: https://www.dji.com/mini-3/downloads [dostęp: 08.12.2026].
+	\bibitem{litchi_hub}Litchi Hub: https://hub.flylitchi.com [dostęp: 08.12.2026].
+	\bibitem{dji_msdk_mini3_wp}DJI Developer Support: Do DJI MINI 3 and DJI MINI 3 PRO support Waypoint Mission?: https://sdk-forum.dji.net/hc/en-us/articles/19091696603289 [dostęp: 08.12.2026].
+	\bibitem{rtmp_spec}Real-Time Messaging Protocol (RTMP) Specification, version 1.0. Adobe Systems, 2012.
+	\bibitem{mediamtx}MediaMTX: https://github.com/bluenviron/mediamtx [dostęp: 07.12.2026].
+
+	% ROZDZIAŁ
+
+
+
+\end{thebibliography}
+	
+	\clearpage
+	
+	\listoffigures
+	\addcontentsline{toc}{chapter}{Spis rysunków}
+	
+	\listoftables
+	\addcontentsline{toc}{chapter}{Spis tabel}
+	
+	%\listofalgorithms
+	%\addcontentsline{toc}{chapter}{Spis algorytmów}
+	
+	\makeatletter
+	\renewcommand{\l@lstlisting}{
+		\@dottedtocline{1}{0}{18mm}
+	}
+	\makeatother
+	
+	\lstlistoflistings
+	\addcontentsline{toc}{chapter}{Spis kodów żródłowych}
+	
+	\clearpage \chapter*{Załączniki}
+	\addcontentsline{toc}{chapter}{Załączniki}
+	
+	\begin{enumerate}
+		
+		\item Kod źródłowy aplikacji
+		
+	\end{enumerate}
+	
+\end{document}

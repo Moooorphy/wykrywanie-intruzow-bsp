@@ -1,0 +1,309 @@
+%Wydział Cybernetyki WAT
+%tel: +48 261 839 596
+%email: lukasz.dziel@wat.edu.pl, michal.misztal@wat.edu.pl
+%wersja: luty 2026
+%testowano w środowisku: basic-miktex-25.12-x64.exe + TeXstudio 4.7.3
+
+\documentclass[13pt, a4paper, twoside]{scrreprt} 
+
+\usepackage[left=20mm,right=20mm,top=25mm,bottom=25mm,bindingoffset=5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage[utf8]{inputenc}
+
+\usepackage{mathptmx}
+%\usepackage{amssymb}
+\usepackage{courier}
+\usepackage{inconsolata}
+
+\usepackage[normalem]{ulem}
+
+\usepackage[explicit]{titlesec}
+\usepackage{sectsty}
+\usepackage{etoolbox}
+
+%obsługa linków
+\usepackage[unicode]{hyperref}
+\hypersetup{
+	colorlinks=true,
+	linkcolor=black,
+	urlcolor=blue,
+	citecolor=black
+	%pdfborderstyle={/S/U/W 1}, % Podkreślenie linków (styl U - underline, szerokość W 1)
+	%urlbordercolor=0 0 1        % Opcjonalnie: kolor podkreślenia (np. niebieski)
+	}
+\urlstyle{same}
+
+
+\usepackage{enumitem}
+\setlist[enumerate,1]{label=\arabic*)}		%styl numerowania
+
+%\usepackage{stix}
+% Zmienia symbol wypunktowania dla pierwszego poziomu zagnieżdżenia (poziom 1)
+%\setitemize[1]{label=$\hyphenbullet$} 	lub %\vysmblksquare     bardziej "kwadratowe" wypunktowanie
+
+\setlocalecaption{polish}{contents}{\centering Spis treści}		%wycentrowanie nazwy spisu treści
+
+\allsectionsfont{\normalfont\bfseries\fontsize{14}{18}\selectfont}
+ 
+ %formatwoanie spisów treści, rysunków i tabel
+\usepackage[titles]{tocloft}
+
+\setcounter{tocdepth}{3}
+
+\renewcommand{\cftchapfont}{\fontsize{12}{14}\selectfont}
+\renewcommand{\cftchappagefont}{\fontsize{12}{14}\selectfont}
+\renewcommand{\cftchapleader}{\fontsize{12}{14}\selectfont\cftdotfill{1}}
+\renewcommand{\cftchapindent}{0mm}
+\renewcommand{\cftchapnumwidth}{20mm}
+\renewcommand{\cftchappresnum}{Rozdział }
+\renewcommand{\cftchapaftersnum}{. }
+\renewcommand{\cftbeforechapskip}{2mm}
+
+\renewcommand{\cftsecfont}{\fontsize{11}{13}\selectfont}
+\renewcommand{\cftsecpagefont}{\fontsize{11}{13}\selectfont}
+\renewcommand{\cftsecindent}{10mm}
+\renewcommand{\cftsecnumwidth}{8mm}
+\renewcommand{\cftsecaftersnum}{ }
+\renewcommand{\cftbeforesecskip}{2mm}
+\renewcommand{\cftsecleader}{\fontsize{11}{13}\selectfont\cftdotfill{1}}
+
+\renewcommand{\cftsubsecfont}{\fontsize{11}{13}\selectfont}
+\renewcommand{\cftsubsecpagefont}{\fontsize{11}{13}\selectfont}
+\renewcommand{\cftsubsecindent}{15mm}
+\renewcommand{\cftsubsecnumwidth}{12mm}
+\renewcommand{\cftsubsecaftersnum}{ }
+\renewcommand{\cftbeforesubsecskip}{2mm}
+\renewcommand{\cftsubsecleader}{\fontsize{11}{13}\selectfont\cftdotfill{1}}
+
+\renewcommand{\cftfigindent}{0mm}
+\renewcommand{\cftfignumwidth}{18mm}
+\renewcommand{\cftfigpresnum}{Rys. }
+\renewcommand{\cftfigaftersnum}{. }
+\renewcommand{\cftfigleader}{\normalfont\cftdotfill{1}}
+
+\renewcommand{\cfttabindent}{0mm}
+\renewcommand{\cfttabnumwidth}{18mm}
+\renewcommand{\cfttabpresnum}{Tab. }
+\renewcommand{\cfttabaftersnum}{. }
+\renewcommand{\cfttabfont}{\normalfont}
+\renewcommand{\cfttableader}{\normalfont\cftdotfill{1}}
+
+
+\usepackage{amsmath,amsfonts,amsthm}
+
+%numerowanie stron
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[RO, LE]{\thepage}
+\fancyhead[RE, LO]{}
+\fancyfoot{}
+\renewcommand\headrulewidth{0pt}
+
+\fancypagestyle{firststyle}{%pierwsza strona
+	\fancyhead[RO, LE]{}
+	\fancyhead[RE, LO]{}
+}
+
+\fancypagestyle{plain}{% numeracja stron na pierwszej stronie rozdziału
+	\fancyhf{} % wyczyść nagłówki i stopki
+	\fancyhead[RO, LE]{\thepage}
+	\fancyhead[RE, LO]{}
+	\fancyfoot{}
+	%\renewcommand{\headrulewidth}{0pt} % usuń linię
+	%\renewcommand{\footrulewidth}{0pt}
+	}
+	
+\usepackage{color}
+\usepackage{float}
+
+%obsługa algorytmów
+\usepackage[linesnumbered, ruled, algochapter, noline, noend, inoutnumbered]{algorithm2e}  
+
+%definicje polskich słów kluczowych w algorytmie
+\SetKwInput{KwData}{WEJŚCIE}
+\SetKwInput{KwResult}{WYJŚCIE}
+\SetKwInput{KwIn}{WEJŚCIE}
+\SetKwInput{KwOut}{WYJŚCIE}
+
+% Definicja: jeśli - wtedy - w przeciwnym razie - koniec jeśli
+\SetKwIF{If}{then}{elsif}{JEŻELI}{TO}{W PRZECIWNYM PRZYPADKU JEŻELI}{W PRZECIWNYM PRZYPADKU}{KONIEC JEŻELI}
+
+\SetKwBlock{Begin}{POCZĄTEK}{KONIEC}
+
+\SetKwFor{For}{DLA}{POWTARZAJ}{KONIEC DLA}
+\SetKwFor{While}{GDY}{PWOTARZAJ}{KONIEC GDY}
+\SetKwFor{ForEach}{DLA KAŻDEGO}{POWTARZAJ}{KONIEC DLA KAŻDEGO}
+\SetKwFor{ForAll}{DLA WSZYSTKICH}{POWTARZAJ}{KONIEC DLA WSZYSTKICH}
+% Definicja: powtórz - aż
+\SetKwRepeat{Repeat}{POWTÓRZ}{AŻ}
+
+\SetKw{KwFrom}{OD}
+\SetKw{KwTo}{DO}
+
+\SetKw{KwRet}{ZWRÓĆ}
+\SetKw{Return}{ZWRÓĆ}
+
+\SetKwSwitch{Switch}{Case}{Other}{PRZEŁĄCZNIK}{WYKONUJ}{PRZYPADEK}{W INNYM PRZYPADKU}{KONIEC PRZYPADKU}{KONIEC PRZEŁĄCZNIKA}
+
+%formatowanie wyglądu algorytmów
+\SetAlgoCaptionSeparator{}
+\SetAlgoNlRelativeSize{0}
+\SetAlFnt{\ttfamily\footnotesize}
+\SetNlSty{\ttfamily\footnotesize}{}{}
+\SetKwSty{\ttfamily\bfseries} 
+\SetAlCapFnt{\bfseries\fontsize{13}{11}}
+\SetAlCapNameFnt{\bfseries\fontsize{13}{11}}
+
+\SetAlgorithmName{}{}{Spis algorytmów}
+
+%formatowanie przesunięcia nazw w spisie algorytmów, aby było miejsce na numerację
+\makeatletter
+\renewcommand{\l@algocf}{\@dottedtocline{1}{0}{18mm}}
+\makeatother
+
+%formatowanie układu kropek w listach
+\makeatletter \renewcommand{\@dotsep}{1} \makeatother
+
+\usepackage[pdftex]{graphicx}
+
+\usepackage{longtable}
+
+\usepackage[font=bf, labelfont=bf, belowskip=-0mm]{caption}
+
+\captionsetup[figure]{name=Rys., labelsep=period}
+\captionsetup[table]{name=Tab.,  labelsep=period}
+\captionsetup[lstlisting]{margin=10pt, font=bf, singlelinecheck=false, labelsep=space}
+
+
+%numerowanie tabel i rysunków z numerem rozdziału
+\captionsetup{tablewithin=chapter}
+\captionsetup{figurewithin=chapter}
+
+%dodanie słowa Alg. do numeru algorytmu
+\renewcommand{\thealgocf}{Alg. \thechapter.\arabic{algocf}.}
+
+%formatowanie tytułów rozdziałów
+\titleformat{\chapter}[hang]			
+{\normalfont\fontsize{14}{14}\bfseries}
+{\chaptername\enspace\thechapter.\enspace}
+{0pt}
+{#1}
+\titlespacing*{\chapter}{0pt}{-20pt}{10pt} 
+
+\usepackage{listings}
+\usepackage{color}
+
+\defcaptionname{polish}{\refname}{Bibliografia}
+
+\definecolor{mygray}{rgb}{0.95,0.95,0.95}
+
+\AtBeginDocument{% bo licznik kodów jest zdefiniowny w dokumenice głównym
+	\renewcommand{\thelstlisting}{Kod. \thechapter.\arabic{lstlisting}.}
+	\setlength{\arrayrulewidth}{0.3mm}		%zmiana grubości linii dla polecenia \hline
+	}
+
+\renewcommand{\lstlistingname}{}
+\renewcommand{\lstlistlistingname}{Spis kodów źródłowych}
+
+\lstset{
+	basicstyle=\ttfamily\footnotesize,
+	numbers=left,
+	numberstyle=\ttfamily\footnotesize\color{black},
+	numbersep=0pt,
+	showspaces=false,
+	breaklines=true,
+	keepspaces=true,
+	tabsize=2,
+	xleftmargin=20pt,
+	framexleftmargin=20pt,
+	captionpos=t,
+	backgroundcolor=\color{white},
+	keywordstyle=\color{black}\bfseries,
+	inputencoding=utf8,
+	columns=fullflexible,
+	framerule=0.3mm,
+	frame=lines,
+	framextopmargin=0pt,
+	framexbottommargin=0pt
+}
+
+\newcommand{\source}[1]{\vspace{0mm} \noindent\fontsize{10}{10}\selectfont{Źródło: {#1}}\normalsize\vspace{0mm}}
+
+\newcommand{\TODO}[1]{
+	{\large \color{red}{\underline{\textbf{TODO: #1}}}} 
+}
+
+\setlength\parindent{27pt}
+
+
+%strona tytułowa
+\newcommand{\inserttitlepage}{
+    \thispagestyle{firststyle}
+    \begin{center}
+        \fontsize{16}{14}\textbf{WOJSKOWA~~AKADEMIA~~TECHNICZNA}\\
+        \fontsize{12}{10}\textbf{im. Jarosława Dąbrowskiego}
+    \end{center}
+    \vspace{2mm}
+    %\rule{\linewidth}{0.5pt}
+    \begin{center}
+        \fontsize{16}{10}{\textbf{WYDZIAŁ~~CYBERNETYKI}}
+    \end{center}
+    
+    \vspace{5mm}
+    
+    \begin{center}
+        \includegraphics[width=40mm]{./defs/WAT.png}
+    \end{center}
+
+    \vspace{5mm}
+
+    \begin{center}
+        {{\fontsize{22}{10} \selectfont {PRACA DYPLOMOWA}}}\\
+        \vspace{3mm}
+        {\fontsize{22}{10} \selectfont \stopien}
+    \end{center}
+    
+    \vspace{10mm}
+    
+     \begin{center}
+    	\textrm{\fontsize{22}{22}\selectfont{\kierunek}}\\
+    	
+    \end{center}
+
+    \vspace{10mm}
+    
+    \begin{center}
+    \fontsize{16}{20}\selectfont{\textbf{\noindent\temat}} \\
+    \end{center}
+    
+    \vspace{7mm}
+    
+    \begin{center}
+    \fontsize{18}{20}\selectfont{\textbf{\noindent\autor}} \\
+    \end{center}
+    
+    \vspace{11mm}
+    
+    \begin{center}
+    \fontsize{14}{20}\selectfont{\textbf{Promotor}} \\
+
+    \fontsize{14}{20}\selectfont{\textbf{\noindent\promotor}} \\
+    \end{center}
+
+    \vspace{25mm}
+    
+    \begin{center} 
+    \rule{\linewidth}{0.5pt}
+    \fontsize{12}{10} \textbf{\data} \end{center}
+    
+    %spis treści
+    \newpage
+    \normalsize
+    
+   	\tableofcontents
+    
+    \newpage
+}
+

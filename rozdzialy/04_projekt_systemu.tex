@@ -1,0 +1,126 @@
+\clearpage
+\chapter{Projekt systemu rozpoznawania intruzów}
+\label{chap:projekt}
+
+Na podstawie wyboru platformy DJI Mini~3, detektora YOLO11n i~oprogramowania Litchi opracowano projekt systemu monitoringu patrolu. W~projekcie określono podział zadań między oprogramowanie obsługujące lot a~aplikację monitoringu, sposób przekazywania obrazu, reguły tworzenia incydentów i~powiadamiania operatora.
+
+\section{Wymagania}
+\label{sec:projekt-wymagania}
+
+Punktem wyjścia jest scenariusz patrolu nad terenem otwartym. Bezzałogowy statek powietrzny wykonuje lot po okręgu z~kamerą skierowaną na środek obserwowanego obszaru. W~próbach przyjęto, że obecność człowieka w~tym obszarze oznacza symulowane wtargnięcie. Zadaniem detektora jest wskazywanie obiektów klasy \texttt{person}.
+
+Za uruchomienie i~nadzorowanie misji odpowiada pilot BSP (podrozdział~\ref{sec:trasa-wymagania}). Operator monitoringu niezależnie rozpoczyna i~kończy sesję analizy obrazu. Po potwierdzeniu obecności osoby aplikacja wysyła alert i~automatycznie rejestruje incydent. Rejestracja nie wymaga potwierdzenia przez operatora. Dron niezależnie od wystąpienia incydentu kontynuuje misję nieprzerwanie.
+
+Wymagania funkcjonalne (WF) i~niefunkcjonalne (WNF) dotyczące aplikacji monitoringu
+zestawiono w~tabeli~\ref{tab:wymagania}.
+
+\begin{table}[H]
+  \caption{Wymagania dotyczące aplikacji monitoringu patrolu}
+  \label{tab:wymagania}
+  \begin{center}
+    \small
+    \begin{tabular}{@{}lp{0.82\linewidth}@{}}
+      \hline
+      \textbf{ID} & \textbf{Wymaganie} \\
+      \hline
+      WF-1 & Operator może uruchomić i~zakończyć sesję analizy obrazu na żywo z~lokalnego serwera. \\
+      WF-2 & Aplikacja udostępnia ramki i~oceny pewności dla wykryć klasy \texttt{person} spełniających przyjęte kryterium detekcji. \\
+      WF-3 & Po potwierdzeniu obecności osoby aplikacja otwiera incydent i~generuje jeden alert. Kolejne wykrycia przypisane do tego incydentu aktualizują ten sam wpis. \\
+      WF-4 & Aplikacja wysyła alert do panelu operatora, a~następnie automatycznie zapisuje incydent w~bazie danych. \\
+      WF-5 & Operator może przeglądać incydenty wybranej sesji i~pobrać raport po jej zakończeniu. \\
+      WF-6 & Administrator ustawia parametry detekcji oraz potwierdzania i~zamykania incydentów. \\
+      WF-7 & Aplikacja sygnalizuje utratę obrazu i~rejestruje przerwę w~obserwacji. \\
+      \hline
+      WNF-1 & Dla sesji zapewnia się możliwość wyznaczenia czasu od odbioru pierwszej klatki z~widoczną osobą do wyświetlenia pierwszego dopasowanego alertu. \\
+      WNF-2 & Aplikacja działa na laptopie operatora z~systemem Linux, a~panel operatora jest dostępny w~przeglądarce. \\
+      WNF-3 & Podczas próby o~ustalonym czasie trwania aplikacja umożliwia przeprowadzenie i~zakończenie sesji oraz odczyt jej danych. \\
+      WNF-4 & Po przygotowaniu misji i~stanowiska monitoringu system może działać w~sieci lokalnej bez dostępu do Internetu. \\
+      \hline
+    \end{tabular}
+  \end{center}
+  \source{opracowanie własne.}
+\end{table}
+
+\section{Model przypadków użycia}
+\label{sec:projekt-uc}
+
+Model przypadków użycia systemu przedstawiono na rysunku~\ref{rys:uc}. W~modelu wyszczególniono trzy obszary działania systemu.
+\begin{itemize}
+  \item Monitoring i~analiza obejmują funkcje aplikacji monitoringu patrolu.
+  \item Planowanie i~zarządzanie patrolami obejmują zadania realizowane za pomocą Litchi Hub i~Litchi Pilot (podrozdział~\ref{sec:trasa-litchi}).
+  \item Administracja obejmuje konfigurację parametrów detekcji oraz zarządzanie użytkownikami i~rolami.
+\end{itemize}
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{./files/diagramy/00_przypadki_uzycia.png}
+    \caption{Diagram przypadków użycia systemu}
+    \label{rys:uc}
+  \end{center}
+  \source{opracowanie własne.}
+\end{figure}
+
+W~modelu rozróżniono role uczestników i~systemy zewnętrzne. Jedna osoba może pełnić kilka ról. Poniżej przedstawiono zadania poszczególnych aktorów.
+\begin{itemize}
+  \item operator monitoringu -- uruchamia i~kończy sesję monitoringu, obserwuje obraz z~patrolu, odbiera alerty, przegląda incydenty i~raporty,
+  \item koordynator patroli -- wyznacza ścieżki patroli i~zarządza listą tras,
+  \item pilot BSP -- uruchamia misję i~nadzoruje jej wykonanie, z~możliwością przejęcia sterowania,
+  \item administrator -- zarządza użytkownikami i~rolami oraz parametrami detekcji,
+  \item Litchi Hub (system zewnętrzny) -- serwis WWW, w~którym planowana jest trasa misji,
+  \item Litchi Pilot (system zewnętrzny) -- aplikacja na telefonie pilota, która wykonuje misję i~udostępnia obraz protokołem RTMP.
+\end{itemize}
+
+Zakres własnej implementacji obejmuje funkcje monitoringu i~analizy (UC-01--UC-05) oraz konfigurację parametrów detekcji (UC-12). Planowanie i~realizację patroli powierzono oprogramowaniu Litchi. Pozostałe funkcje administracyjne oraz import logu lotu uwzględniono w~projekcie jako możliwe rozszerzenia systemu.
+
+\section{Architektura logiczna}
+\label{sec:projekt-logika}
+
+\section{Rozmieszczenie komponentów i~przepływ obrazu}
+\label{sec:projekt-wdrozenie}
+
+\section{Przebieg sesji monitoringu}
+\label{sec:projekt-sesja}
+
+\section{Łączenie wykryć w~incydenty}
+\label{sec:projekt-incydenty}
+
+\subsection{Wynik klatki i~potwierdzanie obecności}
+
+\subsection{Stany incydentu i~reguła zamykania}
+
+Do oceny czasu reakcji systemu w~przebiegu sesji wyróżniono pięć chwil:
+\begin{itemize}
+  \item $t_0$ -- odbiór przez aplikację pierwszej poprawnie zdekodowanej klatki z~widoczną osobą; numer i~czas odbioru nadaje się każdej klatce przed jej ewentualnym pominięciem, a~pierwszą klatkę z~osobą wskazuje się ręcznie po próbie,
+  \item $t_1$ -- odbiór pierwszej klatki z~wykryciem w~oknie, które doprowadziło do incydentu,
+  \item $t_2$ -- potwierdzenie obecności osoby przez automat,
+  \item $t_3$ -- wysłanie alertu przez aplikację,
+  \item $t_4$ -- wyświetlenie alertu w~panelu operatora.
+\end{itemize}
+Chwilę $t_4$ rejestruje przeglądarka i~przekazuje ją do aplikacji. Aplikacja i~przeglądarka działają na tym samym laptopie, więc wszystkie znaczniki pochodzą z~jednego zegara systemowego i~leżą na wspólnej osi czasu. Znacznik z~przeglądarki przybliża chwilę faktycznego pojawienia się komunikatu na ekranie, a~poprawność tego przybliżenia można jednorazowo sprawdzić nagraniem ekranu. Dla alertu przypisanego do incydentu referencyjnego czas do alertu wynosi $\Delta t = t_4 - t_0$, co odpowiada mierze z~tabeli~\ref{tab:miary}. Incydent referencyjny, dla którego system nie zgłosił alertu, liczy się jako pominięty i~nie przypisuje mu się czasu. Wielkość $\Delta t$ nie obejmuje drogi obrazu od kamery drona do laptopa, czyli łącza radiowego, kodowania i~transmisji RTMP. Rzeczywisty czas od pojawienia się osoby w~kadrze kamery do wyświetlenia alertu jest więc dłuższy o~czas tej drogi, który można wyznaczyć osobnym pomiarem.
+
+\subsection{Utrata obrazu i~dobór parametrów}
+
+\section{Model danych i~raport z~patrolu}
+\label{sec:projekt-dane}
+
+Zakres danych związanych z~sesją monitoringu zestawiono w~tabeli~\ref{tab:projekt-dane}.
+
+\begin{table}[H]
+  \caption{Dane sesji, incydentów i~powiadomień}
+  \label{tab:projekt-dane}
+  \begin{center}
+    \small
+    \begin{tabular}{@{}p{0.22\linewidth}p{0.70\linewidth}@{}}
+      \hline
+      \textbf{Element} & \textbf{Zakres danych} \\
+      \hline
+      Sesja & Identyfikator, źródło obrazu, czas rozpoczęcia i~zakończenia, stan oraz kopia ustawień. \\
+      Incydent & Identyfikator, powiązanie z~sesją, czas pierwszego i~ostatniego wykrycia, czas potwierdzenia, chwila i~przyczyna zamknięcia, maksymalna ocena pewności oraz odnośnik do zrzutu klatki. \\
+      Alert & Identyfikator, powiązanie z~incydentem, numer klatki potwierdzającej oraz informacja o~wysyłce i~prezentacji komunikatu. \\
+      Przerwa w~odbiorze & Powiązanie z~sesją, czas początku i~zakończenia przerwy. \\
+      Dane do badań & Numery i~czasy klatek, wyniki detekcji, czasy przetwarzania, pominięte klatki i~zapis wejścia do ręcznego oznaczenia. \\
+      \hline
+    \end{tabular}
+  \end{center}
+  \source{opracowanie własne.}
+\end{table}
